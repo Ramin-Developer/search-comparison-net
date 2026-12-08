@@ -21,13 +21,13 @@ kernel and view-model tests passed for #17.
 
 **Status:** Complete (this PR) | **Effort:** Medium
 
-`MainViewModel` now discards the generated search references and preview when a run is cancelled or
-fails, while preserving the last completed aggregate results and propagating failures. Progress
-callbacks are scoped to their run and ignored after it finishes or a later run starts.
+`MainViewModel` clears the previous aggregate results, generated search references and preview when a
+new run starts. If the run is cancelled or fails, incomplete data remains discarded and the aggregates
+stay reset; failures still propagate. Progress callbacks are scoped to their run and ignored after it
+finishes or a later run starts.
 
-**Validation:** Tests cover cancellation during search, cleanup after search failure, preserved
-completed aggregates, dispatcher-affine progress, and the final progress reset. The full view-model
-suite passed.
+**Validation:** Tests cover cancellation during search, reset of prior results on start/cancellation
+and failure, dispatcher-affine progress, and the final progress reset. The full view-model suite passed.
 
 ## 3. Protect the shared dataset
 
