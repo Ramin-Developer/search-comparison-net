@@ -14,8 +14,8 @@
 
 		<local:SimulationResultControl Grid.Row="0"
 			Title="Linear Simulation Results"
-			AvgIterations="{Binding LinearAvgNoOfIterations, Converter={StaticResource NumStringConverter},
-							Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+			AvgIterations="{Binding LinearAvgNoOfIterations, Converter={StaticResource EngineeringNumberConverter},
+							Mode=OneWay}"
 			AvgElapsedTime="{Binding LinearAvgElapsedTime, Converter={StaticResource NumStringConverter},
 							 Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 

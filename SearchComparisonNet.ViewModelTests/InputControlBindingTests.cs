@@ -41,10 +41,48 @@ public class InputControlBindingTests
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 Assert.False(Validation.GetHasError(searches));
                 Assert.True(sut.SimulateCommand.CanExecute(null));
+
+                await AssertStatisticsControlBindingsAsync();
             }
             finally
             {
                 application.Shutdown();
             }
         });
+
+    private static async Task AssertStatisticsControlBindingsAsync()
+    {
+        var viewModel = ViewModelFactory.Create();
+        viewModel.LinearAvgNoOfIterations = 12345.6;
+        viewModel.LinearAvgElapsedTime = 12345.6;
+        viewModel.BinaryAvgNoOfIterations = 12345.6;
+        viewModel.BinaryAvgElapsedTime = 12345.6;
+        var control = new StatisticsControl { DataContext = viewModel };
+        var results = Assert.IsType<Grid>(control.Content).Children
+            .OfType<SimulationResultControl>()
+            .ToArray();
+
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+
+        Assert.Collection(results,
+            linear => AssertResult(linear, "Linear Simulation Results", "12.35E+03", "1.23E+04"),
+            binary => AssertResult(binary, "Binary Simulation Results", "1.23E+04", "1.23E+04"));
+    }
+
+    private static void AssertResult(
+        SimulationResultControl control, string title, string iterations, string elapsedTime)
+    {
+        Assert.Equal(title, control.Title);
+        Assert.Equal(iterations, control.AvgIterations);
+        Assert.Equal(elapsedTime, control.AvgElapsedTime);
+
+        var contentGrid = Assert.IsType<Grid>(Assert.IsType<Border>(control.Content).Child);
+        var iterationLabel = contentGrid.Children.OfType<Label>().Single(label =>
+            Grid.GetRow(label) == 1 && Grid.GetColumn(label) == 1);
+        var elapsedLabel = contentGrid.Children.OfType<Label>().Single(label =>
+            Grid.GetRow(label) == 2 && Grid.GetColumn(label) == 1);
+
+        Assert.Equal(iterations, iterationLabel.Content);
+        Assert.Equal(elapsedTime, elapsedLabel.Content);
+    }
 }
