@@ -60,16 +60,24 @@ public class MainViewModelGenerationTests
                     throw new TimeoutException("The test did not release dataset creation.");
                 return comparison;
             });
-            var sut = new MainViewModel(factory);
+            var sut = new MainViewModel(factory)
+            {
+                LinearAvgNoOfIterations = 12,
+                LinearAvgElapsedTime = 34,
+                BinaryAvgNoOfIterations = 56,
+                BinaryAvgElapsedTime = 78
+            };
             var run = sut.SimulateCommand.ExecuteAsync(null);
             try
             {
                 await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                AssertSimulationResultsAreReset(sut);
                 sut.CancelCommand.Execute(null);
                 release.Set();
                 await run.WaitAsync(TimeSpan.FromSeconds(5));
 
                 Assert.Equal(string.Empty, sut.DataSample);
+                AssertSimulationResultsAreReset(sut);
                 Assert.False(sut.IsSearchEnabled);
                 Assert.False(sut.IsSimulating);
                 Assert.Equal(Visibility.Hidden, sut.ProgressBarVisibility);
@@ -80,6 +88,13 @@ public class MainViewModelGenerationTests
                 sut.SimulateCommand.Cancel();
             }
         });
+
+    private static void AssertSimulationResultsAreReset(MainViewModel viewModel) =>
+        Assert.Multiple(
+            () => Assert.Equal(0, viewModel.LinearAvgNoOfIterations),
+            () => Assert.Equal(0, viewModel.LinearAvgElapsedTime),
+            () => Assert.Equal(0, viewModel.BinaryAvgNoOfIterations),
+            () => Assert.Equal(0, viewModel.BinaryAvgElapsedTime));
 
     [Fact]
     public Task Factory_failure_propagates_and_resets_ui_state() =>
@@ -98,7 +113,7 @@ public class MainViewModelGenerationTests
         });
 
     [Fact]
-    public async Task Search_failure_clears_incomplete_data_but_preserves_completed_aggregates()
+    public async Task Search_failure_clears_incomplete_data_and_previous_aggregates()
     {
         var linear = new FakeSearch(noOfIterations: 2);
         var binary = new FakeSearch(noOfIterations: 3) { NoOfEntries = 10 };
@@ -114,8 +129,7 @@ public class MainViewModelGenerationTests
 
         Assert.Multiple(
             () => Assert.Equal("Search failed", error.Message),
-            () => Assert.Equal(2, sut.LinearAvgNoOfIterations),
-            () => Assert.Equal(3, sut.BinaryAvgNoOfIterations),
+            () => AssertSimulationResultsAreReset(sut),
             () => Assert.Equal(string.Empty, sut.DataSample),
             () => Assert.False(sut.IsSearchEnabled),
             () => Assert.False(sut.IsSimulating));

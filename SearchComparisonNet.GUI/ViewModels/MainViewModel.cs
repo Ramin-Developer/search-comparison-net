@@ -207,6 +207,10 @@ public partial class MainViewModel : ViewModelBase
         DataSample = string.Empty;
         LinearSearch = null;
         BinarySearch = null;
+        LinearAvgNoOfIterations = 0;
+        LinearAvgElapsedTime = 0;
+        BinaryAvgNoOfIterations = 0;
+        BinaryAvgElapsedTime = 0;
         var noOfEntries = NoOfEntries;
         var noOfSearches = NoOfSearches;
         var runId = ++_simulationRunId;
@@ -252,8 +256,7 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
-            // Cancellation is a normal outcome, not an error: leave results as-is and keep
-            // the search panel disabled since the run did not complete.
+            // Cancellation is a normal outcome, not an error; results were reset when the run started.
             IsSearchEnabled = false;
         }
         finally
