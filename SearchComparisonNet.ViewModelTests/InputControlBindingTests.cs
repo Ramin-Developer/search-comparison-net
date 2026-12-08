@@ -17,10 +17,14 @@ public class InputControlBindingTests
                 var control = new InputControl { DataContext = sut };
                 var grid = Assert.IsType<Grid>(control.Content);
                 var entries = grid.Children.OfType<TextBox>().Single(box =>
-                    BindingOperations.GetBinding(box, TextBox.TextProperty)?.Path.Path == nameof(MainViewModel.NoOfEntriesText));
+                    BindingOperations.GetMultiBinding(box, TextBox.TextProperty)?.Bindings[0] is Binding binding &&
+                    binding.Path.Path == nameof(MainViewModel.NoOfEntriesText));
                 var searches = grid.Children.OfType<TextBox>().Single(box =>
-                    BindingOperations.GetBinding(box, TextBox.TextProperty)?.Path.Path == nameof(MainViewModel.NoOfSearchesText));
+                    BindingOperations.GetMultiBinding(box, TextBox.TextProperty)?.Bindings[0] is Binding binding &&
+                    binding.Path.Path == nameof(MainViewModel.NoOfSearchesText));
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Assert.Equal("500.00E+03", entries.Text);
+                Assert.Equal("5.00E+03", searches.Text);
 
                 entries.Text = "0";
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -32,7 +36,7 @@ public class InputControlBindingTests
                 searches.Text = "invalid";
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 Assert.Equal(123456, sut.NoOfEntries);
-                Assert.Equal("123456", entries.Text);
+                Assert.Equal("123.46E+03", entries.Text);
                 Assert.False(Validation.GetHasError(entries));
                 Assert.Equal(ProblemConstants.InvalidNoOfSearchesMsg, Assert.Single(Validation.GetErrors(searches)).ErrorContent);
                 Assert.False(sut.SimulateCommand.CanExecute(null));
